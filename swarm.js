@@ -712,7 +712,13 @@ const get_detail = async (checkin_id, include_account, configure) => {
         // console.log('saved checkin id: ' + checkin.id);
         if (checkin_id === checkin.id) {
             // console.log('checkin id: ' + checkin_id);
-            if ('checkinShortUrl' in checkin) {
+            if ('canonicalUrl' in checkin) {
+                // 新URL形式(app.foursquare.com)
+                console.log('canonicalUrl: ' + checkin.canonicalUrl);
+                checkin.checkinShortUrl = checkin.canonicalUrl;
+                // TODO: 設定有効時のみの処理
+            }
+            else if ('checkinShortUrl' in checkin) {
                 console.log('shortcut url is exist');
             }
             else {
