@@ -423,7 +423,11 @@ const load_data = () => {
             const url_input = document.createElement("input");
             url_input.type = 'text';
             url_input.id = checkin.id;
-            if ('checkinShortUrl' in checkin) {
+            if ('canonicalUrl' in checkin) {
+                // 一覧ロード時にcanonicalUrlを参照
+                url_input.value = checkin.canonicalUrl;
+            }
+            else if ('checkinShortUrl' in checkin) {
                 url_input.value = checkin.checkinShortUrl;
             }
             form_part.appendChild(url_input);
