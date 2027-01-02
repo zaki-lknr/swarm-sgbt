@@ -649,16 +649,18 @@ const create_share = async (checkin) => {
     const post_bsky = document.getElementById('bsky_' + checkin.id).checked;
 
     const detail = await get_detail(checkin.id, include_account, configure);
-    document.getElementById(checkin.id).value = detail.checkinShortUrl;
+    const share_url = (configure.app.old_url_style)? detail.checkinShortUrl: detail.canonicalUrl;
+
+    document.getElementById(checkin.id).value = share_url;
     // console.log(checkin);
 
     // const comment = document.getElementById(checkin.id + '_comment').textContent;
     const comment = create_share_string(detail, (include_account)? detail.venueInfo.twitter: null);
-    const share_comment = comment + "\n" + detail.checkinShortUrl;
+    const share_comment = comment + "\n" + share_url;
     // console.log(comment);
     navigator.clipboard.writeText(share_comment);
     if (enable_tweet) {
-        window.open('https://x.com/intent/tweet?url=' + detail.checkinShortUrl + '&text=' + encodeURIComponent(comment));
+        window.open('https://x.com/intent/tweet?url=' + share_url + '&text=' + encodeURIComponent(comment));
     }
 
     if (post_bsky) {
