@@ -5,7 +5,7 @@
  */
 
 const app_name = "Swarm SGBT";
-const app_version = '0.14.3';
+const app_version = '0.15.0';
 
 const corsproxy_url = 'https://swarm.jp-z.jp/corsproxy/corsproxy.cgi?url=';
 
@@ -127,6 +127,7 @@ const save_configure = () => {
     const load_count = Number(document.getElementById("load_count").value);
     const dev_mode = document.getElementById("dev_mode").checked;
     const api_ver = document.getElementById("api_ver").checked;
+    const old_url_style = document.getElementById("old_url_style").checked;
 
     const styles = document.getElementsByName("window_style");
     let style_type;
@@ -150,6 +151,7 @@ const save_configure = () => {
             app_version: app_version,
             dev_mode: dev_mode,
             api_ver: api_ver,
+            old_url_style: old_url_style,
         },
         swarm: {
             oauth_token: input_token,
@@ -206,6 +208,7 @@ const load_configure = () => {
         document.getElementById("edit_tweet").checked = configure?.app?.edit_tweet;
         document.getElementById("dev_mode").checked = configure?.app?.dev_mode;
         document.getElementById("api_ver").checked = configure?.app?.api_ver;
+        document.getElementById("old_url_style").checked = configure?.app?.old_url_style;
     }
     else {
         // 初回は一度初期状態を保存する
@@ -423,7 +426,11 @@ const load_data = () => {
             const url_input = document.createElement("input");
             url_input.type = 'text';
             url_input.id = checkin.id;
-            if ('checkinShortUrl' in checkin) {
+            if ('canonicalUrl' in checkin) {
+                // 一覧ロード時にcanonicalUrlを参照
+                url_input.value = checkin.canonicalUrl;
+            }
+            else if ('checkinShortUrl' in checkin) {
                 url_input.value = checkin.checkinShortUrl;
             }
             form_part.appendChild(url_input);
@@ -642,16 +649,18 @@ const create_share = async (checkin) => {
     const post_bsky = document.getElementById('bsky_' + checkin.id).checked;
 
     const detail = await get_detail(checkin.id, include_account, configure);
-    document.getElementById(checkin.id).value = detail.checkinShortUrl;
+    const share_url = (configure.app.old_url_style)? detail.checkinShortUrl: detail.canonicalUrl;
+
+    document.getElementById(checkin.id).value = share_url;
     // console.log(checkin);
 
     // const comment = document.getElementById(checkin.id + '_comment').textContent;
     const comment = create_share_string(detail, (include_account)? detail.venueInfo.twitter: null);
-    const share_comment = comment + "\n" + detail.checkinShortUrl;
+    const share_comment = comment + "\n" + share_url;
     // console.log(comment);
     navigator.clipboard.writeText(share_comment);
     if (enable_tweet) {
-        window.open('https://x.com/intent/tweet?url=' + detail.checkinShortUrl + '&text=' + encodeURIComponent(comment));
+        window.open('https://x.com/intent/tweet?url=' + share_url + '&text=' + encodeURIComponent(comment));
     }
 
     if (post_bsky) {
@@ -712,7 +721,12 @@ const get_detail = async (checkin_id, include_account, configure) => {
         // console.log('saved checkin id: ' + checkin.id);
         if (checkin_id === checkin.id) {
             // console.log('checkin id: ' + checkin_id);
-            if ('checkinShortUrl' in checkin) {
+            if (!configure.app.old_url_style && 'canonicalUrl' in checkin) {
+                // 新URL形式(app.foursquare.com)
+                console.log('canonicalUrl: ' + checkin.canonicalUrl);
+                // checkin.checkinShortUrl = checkin.canonicalUrl;  // 混ぜるな
+            }
+            else if ('checkinShortUrl' in checkin) {
                 console.log('shortcut url is exist');
             }
             else {
