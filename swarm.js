@@ -722,8 +722,7 @@ const get_detail = async (checkin_id, include_account, configure) => {
             if (!configure.app.old_url_style && 'canonicalUrl' in checkin) {
                 // 新URL形式(app.foursquare.com)
                 console.log('canonicalUrl: ' + checkin.canonicalUrl);
-                checkin.checkinShortUrl = checkin.canonicalUrl;
-                // TODO: 設定有効時のみの処理
+                // checkin.checkinShortUrl = checkin.canonicalUrl;  // 混ぜるな
             }
             else if ('checkinShortUrl' in checkin) {
                 console.log('shortcut url is exist');
