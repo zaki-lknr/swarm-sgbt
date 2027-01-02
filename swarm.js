@@ -5,7 +5,7 @@
  */
 
 const app_name = "Swarm SGBT";
-const app_version = '0.14.3';
+const app_version = '0.15.0';
 
 const corsproxy_url = 'https://swarm.jp-z.jp/corsproxy/corsproxy.cgi?url=';
 
